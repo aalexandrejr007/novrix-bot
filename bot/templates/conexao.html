@@ -23,4 +23,14 @@ small{color:#9A9D92}
 {% if apps %}<section><h2>Apps que recebem as mensagens dessa conta</h2><pre>{{ apps|pprint }}</pre>
 <form method="post">{% csrf_token %}<input type="hidden" name="waba" value="{{ waba }}"><input type="hidden" name="numero" value="{{ numero }}">
 <input type="hidden" name="acao" value="inscrever"><button type="submit">Inscrever o app Novrix Bot nesta conta</button></form></section>{% endif %}
+{% if numero %}<section><h2>Ativar o número {{ numero }} só na API</h2>
+<small>Use só depois de apagar a conta do 95755 no app WhatsApp Business do celular. Siga a ordem: 1, 2, 3 e depois inscreva o app.</small>
+<div style="display:grid;gap:12px;margin-top:12px">
+<form method="post">{% csrf_token %}<input type="hidden" name="waba" value="{{ waba }}"><input type="hidden" name="numero" value="{{ numero }}">
+<input type="hidden" name="acao" value="pedir_codigo"><button type="submit">1. Pedir código por SMS</button></form>
+<form method="post">{% csrf_token %}<input type="hidden" name="waba" value="{{ waba }}"><input type="hidden" name="numero" value="{{ numero }}">
+<input type="hidden" name="acao" value="confirmar_codigo"><label>Código que chegou por SMS<input name="codigo" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label><button type="submit">2. Confirmar código</button></form>
+<form method="post">{% csrf_token %}<input type="hidden" name="waba" value="{{ waba }}"><input type="hidden" name="numero" value="{{ numero }}">
+<input type="hidden" name="acao" value="registrar"><label>Crie um PIN de 6 números (guarde com você)<input name="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label><button type="submit">3. Ativar na API</button></form>
+</div></section>{% endif %}
 </main></body></html>

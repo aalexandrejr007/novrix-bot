@@ -3,7 +3,10 @@
 Usa o token que já está no Render: o token nunca aparece na tela.
 Mostra como o número está na Cloud API e quais apps recebem as mensagens da conta,
 e tem um botão para inscrever o app Novrix Bot na conta do WhatsApp (subscribed_apps).
-Não registra nem migra número: isso tiraria o número do app WhatsApp Business.
+Também ativa um número só na API (pedir código por SMS, confirmar o código e registrar
+com o PIN de 6 dígitos). Isso só funciona depois que o número foi apagado do app
+WhatsApp Business no celular, e é feito por quem está logado, clicando aqui.
+O PIN e o código nunca são guardados nem mostrados de volta.
 """
 import requests
 from django.conf import settings
@@ -17,14 +20,14 @@ CAMPOS_NUMERO = (
 )
 
 
-def _graph(metodo, caminho, **params):
+def _graph(metodo, caminho, dados=None, **params):
     cfg = settings.WHATSAPP
     if not cfg["TOKEN"]:
         return {"erro": "WHATSAPP_TOKEN não configurado no Render."}
     url = f"https://graph.facebook.com/{cfg['GRAPH_VERSION']}/{caminho}"
     try:
         r = requests.request(
-            metodo, url, params=params,
+            metodo, url, params=params, data=dados,
             headers={"Authorization": f"Bearer {cfg['TOKEN']}"}, timeout=15,
         )
         dados = r.json()
@@ -43,8 +46,20 @@ def conexao(request):
     waba = _so_digitos(request.GET.get("waba") or request.POST.get("waba"))
     numero = _so_digitos(request.GET.get("numero") or request.POST.get("numero")) or settings.WHATSAPP["PHONE_NUMBER_ID"]
     acao = None
-    if request.method == "POST" and request.POST.get("acao") == "inscrever" and waba:
+    pedido = request.POST.get("acao") if request.method == "POST" else None
+    if pedido == "inscrever" and waba:
         acao = _graph("POST", f"{waba}/subscribed_apps")
+    elif pedido == "pedir_codigo" and numero:
+        acao = _graph("POST", f"{numero}/request_code", code_method="SMS", language="pt_BR")
+    elif pedido == "confirmar_codigo" and numero:
+        codigo = _so_digitos(request.POST.get("codigo"))
+        acao = _graph("POST", f"{numero}/verify_code", code=codigo) if len(codigo) == 6 else {"erro": "O código tem 6 números."}
+    elif pedido == "registrar" and numero:
+        pin = _so_digitos(request.POST.get("pin"))
+        acao = (
+            _graph("POST", f"{numero}/register", dados={"messaging_product": "whatsapp", "pin": pin})
+            if len(pin) == 6 else {"erro": "O PIN tem 6 números."}
+        )
     contexto = {
         "waba": waba,
         "numero": numero,
