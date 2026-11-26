@@ -3,7 +3,7 @@ from django.urls import path
 
 from django.views.generic import RedirectView
 
-from bot import atendimento, views
+from bot import atendimento, conexao, views
 
 admin.site.site_header = "Novrix Tech · Robô do WhatsApp"
 admin.site.site_title = "Robô Novrix"
@@ -20,6 +20,7 @@ urlpatterns = [
     path("painel/atendimento/api/<int:pk>/mensagens/", atendimento.api_mensagens, name="api_mensagens"),
     path("painel/atendimento/api/<int:pk>/enviar/", atendimento.api_enviar, name="api_enviar"),
     path("painel/atendimento/api/<int:pk>/robo/", atendimento.api_robo, name="api_robo"),
+    path("painel/conexao/", conexao.conexao, name="conexao"),
     path("painel/", admin.site.urls),
     path("", RedirectView.as_view(url="/painel/atendimento/", permanent=False)),
 ]

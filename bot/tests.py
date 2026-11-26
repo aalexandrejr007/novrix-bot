@@ -317,3 +317,18 @@ class YCloudTests(TestCase):
         self.assertTrue(c.robo_pausado)
         self.assertEqual(c.mensagens.filter(tipo="app").count(), 1)
         self.assertEqual(c.mensagens.get().texto, "Oi Joana, aqui é o Alexandre")
+
+
+class ConexaoTests(TestCase):
+    def test_exige_login(self):
+        r = self.client.get("/painel/conexao/")
+        self.assertEqual(r.status_code, 302)
+
+    @override_settings(WHATSAPP={**WA, "TOKEN": ""})
+    def test_staff_ve_pagina_sem_token(self):
+        from django.contrib.auth.models import User
+        u = User.objects.create_superuser("a", "a@a.com", "x")
+        self.client.force_login(u)
+        r = self.client.get("/painel/conexao/?waba=123&numero=456")
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "WHATSAPP_TOKEN não configurado")

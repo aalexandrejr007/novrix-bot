@@ -1,0 +1,58 @@
+"""Página de diagnóstico da ligação com a Meta (só para quem entra no painel).
+
+Usa o token que já está no Render: o token nunca aparece na tela.
+Mostra como o número está na Cloud API e quais apps recebem as mensagens da conta,
+e tem um botão para inscrever o app Novrix Bot na conta do WhatsApp (subscribed_apps).
+Não registra nem migra número: isso tiraria o número do app WhatsApp Business.
+"""
+import requests
+from django.conf import settings
+from django.contrib.admin.views.decorators import staff_member_required
+from django.shortcuts import render
+from django.views.decorators.http import require_http_methods
+
+CAMPOS_NUMERO = (
+    "display_phone_number,verified_name,status,platform_type,is_on_biz_app,"
+    "code_verification_status,name_status,quality_rating,throughput"
+)
+
+
+def _graph(metodo, caminho, **params):
+    cfg = settings.WHATSAPP
+    if not cfg["TOKEN"]:
+        return {"erro": "WHATSAPP_TOKEN não configurado no Render."}
+    url = f"https://graph.facebook.com/{cfg['GRAPH_VERSION']}/{caminho}"
+    try:
+        r = requests.request(
+            metodo, url, params=params,
+            headers={"Authorization": f"Bearer {cfg['TOKEN']}"}, timeout=15,
+        )
+        dados = r.json()
+    except (requests.RequestException, ValueError) as e:
+        return {"erro": f"Falha ao falar com a Meta: {type(e).__name__}"}
+    return dados
+
+
+def _so_digitos(v):
+    return "".join(c for c in (v or "") if c.isdigit())
+
+
+@staff_member_required(login_url="/painel/login/")
+@require_http_methods(["GET", "POST"])
+def conexao(request):
+    waba = _so_digitos(request.GET.get("waba") or request.POST.get("waba"))
+    numero = _so_digitos(request.GET.get("numero") or request.POST.get("numero")) or settings.WHATSAPP["PHONE_NUMBER_ID"]
+    acao = None
+    if request.method == "POST" and request.POST.get("acao") == "inscrever" and waba:
+        acao = _graph("POST", f"{waba}/subscribed_apps")
+    contexto = {
+        "waba": waba,
+        "numero": numero,
+        "provider": settings.WHATSAPP.get("PROVIDER", "meta"),
+        "numero_configurado": settings.WHATSAPP["PHONE_NUMBER_ID"],
+        "acao": acao,
+        "info_numero": _graph("GET", numero, fields=CAMPOS_NUMERO) if numero else None,
+        "apps": _graph("GET", f"{waba}/subscribed_apps") if waba else None,
+        "numeros": _graph("GET", f"{waba}/phone_numbers", fields="id,display_phone_number,status,platform_type") if waba else None,
+    }
+    return render(request, "conexao.html", contexto)

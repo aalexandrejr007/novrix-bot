@@ -1,0 +1,26 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conexão com a Meta · Robô Novrix</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;background:#0B0B0A;color:#ECEDE6;margin:0;padding:24px 16px}
+main{max-width:760px;margin:0 auto;display:grid;gap:18px}
+h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 8px;color:#B8F23A}
+section{background:#151613;border-radius:12px;padding:16px}
+pre{white-space:pre-wrap;word-break:break-all;background:#0B0B0A;padding:12px;border-radius:8px;font-size:13px;margin:0}
+form{display:flex;flex-wrap:wrap;gap:8px;align-items:end}label{display:grid;gap:4px;font-size:13px;color:#9A9D92}
+input{background:#0B0B0A;color:#ECEDE6;border:1px solid #333;border-radius:8px;padding:8px 10px;font:inherit}
+button{background:#B8F23A;color:#0B0B0A;border:0;border-radius:8px;padding:9px 14px;font:600 14px system-ui;cursor:pointer}
+small{color:#9A9D92}
+</style></head><body><main>
+<h1>Conexão com a Meta</h1>
+<small>Envio atual: <b>{{ provider }}</b> · número configurado no Render: <b>{{ numero_configurado|default:"—" }}</b>. O token não aparece aqui.</small>
+<section><form method="get">
+<label>ID da conta do WhatsApp (WABA)<input name="waba" value="{{ waba }}"></label>
+<label>ID do número<input name="numero" value="{{ numero }}"></label>
+<button type="submit">Consultar</button></form></section>
+{% if acao %}<section><h2>Resultado da inscrição</h2><pre>{{ acao|pprint }}</pre></section>{% endif %}
+{% if info_numero %}<section><h2>Número {{ numero }}</h2><pre>{{ info_numero|pprint }}</pre></section>{% endif %}
+{% if numeros %}<section><h2>Números da conta {{ waba }}</h2><pre>{{ numeros|pprint }}</pre></section>{% endif %}
+{% if apps %}<section><h2>Apps que recebem as mensagens dessa conta</h2><pre>{{ apps|pprint }}</pre>
+<form method="post">{% csrf_token %}<input type="hidden" name="waba" value="{{ waba }}"><input type="hidden" name="numero" value="{{ numero }}">
+<input type="hidden" name="acao" value="inscrever"><button type="submit">Inscrever o app Novrix Bot nesta conta</button></form></section>{% endif %}
+</main></body></html>
