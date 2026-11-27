@@ -49,6 +49,9 @@ def conexao(request):
     pedido = request.POST.get("acao") if request.method == "POST" else None
     if pedido == "inscrever" and waba:
         acao = _graph("POST", f"{waba}/subscribed_apps")
+    elif pedido == "desativar" and numero:
+        # Tira o número da API para ele poder voltar ao app WhatsApp Business do celular.
+        acao = _graph("POST", f"{numero}/deregister")
     elif pedido in ("pedir_codigo", "confirmar_codigo", "registrar") and not settings.WHATSAPP.get("PERMITIR_REGISTRO"):
         acao = {"erro": "Ativação desligada: o número já está conectado com o app do celular."}
     elif pedido == "pedir_codigo" and numero:

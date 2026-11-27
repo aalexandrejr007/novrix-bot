@@ -36,4 +36,9 @@ small{color:#9A9D92}
 </div>
 {% else %}<small>Desligado (variável WHATSAPP_PERMITIR_REGISTRO). Registrar o número tira ele do app do celular.</small>{% endif %}
 </section>{% endif %}
+{% if numero %}<section><h2>Devolver o número {{ numero }} para o celular</h2>
+<small>Tira o número da API. Depois disso o robô e o painel param de receber e enviar, e o número pode ser instalado de novo no app WhatsApp Business (com código por SMS). As conversas já salvas continuam no painel.</small>
+<form method="post" style="margin-top:12px" onsubmit="return document.getElementById('conf').value.trim().toUpperCase()==='DESATIVAR'">{% csrf_token %}
+<input type="hidden" name="waba" value="{{ waba }}"><input type="hidden" name="numero" value="{{ numero }}"><input type="hidden" name="acao" value="desativar">
+<label>Digite DESATIVAR para confirmar<input id="conf" autocomplete="off"></label><button type="submit">Tirar o número da API</button></form></section>{% endif %}
 </main></body></html>

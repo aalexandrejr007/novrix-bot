@@ -364,3 +364,15 @@ class AtivarNumeroTests(TestCase):
             r = self.client.post("/painel/conexao/", {"numero": "456", "acao": "registrar", "pin": "12"})
         self.assertContains(r, "O PIN tem 6 números")
         self.assertFalse(any(c.args[1].endswith("/register") for c in req.call_args_list))
+
+
+class DesativarNumeroTests(TestCase):
+    @override_settings(WHATSAPP={**WA, "TOKEN": "t"})
+    def test_desativar_chama_deregister(self):
+        from django.contrib.auth.models import User
+        self.client.force_login(User.objects.create_superuser("c", "c@c.com", "x"))
+        with mock.patch("bot.conexao.requests.request") as req:
+            req.return_value.json.return_value = {"success": True}
+            r = self.client.post("/painel/conexao/", {"numero": "456", "acao": "desativar"})
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue(any(c.args[0] == "POST" and c.args[1].endswith("/456/deregister") for c in req.call_args_list))
