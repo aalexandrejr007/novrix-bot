@@ -66,6 +66,7 @@ def conexao(request):
         "waba": waba,
         "numero": numero,
         "provider": settings.WHATSAPP.get("PROVIDER", "meta"),
+        "permitir_registro": settings.WHATSAPP.get("PERMITIR_REGISTRO", False),
         "numero_configurado": settings.WHATSAPP["PHONE_NUMBER_ID"],
         "acao": acao,
         "info_numero": _graph("GET", numero, fields=CAMPOS_NUMERO) if numero else None,
