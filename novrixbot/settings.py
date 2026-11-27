@@ -110,6 +110,8 @@ WHATSAPP = {
     "YCLOUD_API_KEY": env("YCLOUD_API_KEY"),
     "YCLOUD_FROM": env("YCLOUD_FROM"),
     "YCLOUD_WEBHOOK_SECRET": env("YCLOUD_WEBHOOK_SECRET"),
+    # Botões de registrar número na API (tiram o número do app do celular). Desligados por padrão.
+    "PERMITIR_REGISTRO": env("WHATSAPP_PERMITIR_REGISTRO", "") == "1",
 }
 
 # Por quanto tempo o robô fica quieto numa conversa depois que uma pessoa assume.

@@ -49,6 +49,8 @@ def conexao(request):
     pedido = request.POST.get("acao") if request.method == "POST" else None
     if pedido == "inscrever" and waba:
         acao = _graph("POST", f"{waba}/subscribed_apps")
+    elif pedido in ("pedir_codigo", "confirmar_codigo", "registrar") and not settings.WHATSAPP.get("PERMITIR_REGISTRO"):
+        acao = {"erro": "Ativação desligada: o número já está conectado com o app do celular."}
     elif pedido == "pedir_codigo" and numero:
         acao = _graph("POST", f"{numero}/request_code", code_method="SMS", language="pt_BR")
     elif pedido == "confirmar_codigo" and numero:

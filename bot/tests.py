@@ -340,6 +340,14 @@ class AtivarNumeroTests(TestCase):
         self.client.force_login(User.objects.create_superuser("b", "b@b.com", "x"))
 
     @override_settings(WHATSAPP={**WA, "TOKEN": "t"})
+    def test_registro_desligado_por_padrao(self):
+        with mock.patch("bot.conexao.requests.request") as req:
+            req.return_value.json.return_value = {}
+            r = self.client.post("/painel/conexao/", {"numero": "456", "acao": "registrar", "pin": "123456"})
+        self.assertContains(r, "Ativação desligada")
+        self.assertFalse(any(c.args[1].endswith("/register") for c in req.call_args_list))
+
+    @override_settings(WHATSAPP={**WA, "TOKEN": "t", "PERMITIR_REGISTRO": True})
     def test_registrar_manda_pin_e_nao_mostra(self):
         resp = mock.Mock(); resp.json.return_value = {"success": True}
         with mock.patch("bot.conexao.requests.request", return_value=resp) as req:
@@ -349,7 +357,7 @@ class AtivarNumeroTests(TestCase):
         self.assertEqual(chamada.kwargs["data"], {"messaging_product": "whatsapp", "pin": "123456"})
         self.assertNotContains(r, "123456")
 
-    @override_settings(WHATSAPP={**WA, "TOKEN": "t"})
+    @override_settings(WHATSAPP={**WA, "TOKEN": "t", "PERMITIR_REGISTRO": True})
     def test_pin_curto_nao_chama_meta(self):
         with mock.patch("bot.conexao.requests.request") as req:
             req.return_value.json.return_value = {}
